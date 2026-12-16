@@ -3,71 +3,161 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>マイページ | TRPG Portal</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     body {
       font-family: sans-serif;
-      max-width: 700px;
-      margin: 40px auto;
+      max-width: 760px;
+      margin: 35px auto;
       padding: 20px;
-      background: #f7f7f7;
+      background: #f5f6f8;
       color: #333;
     }
+    h1 { margin-bottom: 8px; }
     .panel {
       background: white;
-      padding: 24px;
+      padding: 22px;
       border-radius: 12px;
-      margin-top: 20px;
+      margin: 20px 0;
     }
     label {
       display: block;
-      margin: 18px 0 8px;
       font-weight: bold;
+      margin: 18px 0 8px;
     }
-    input, button {
+    input[type="text"], input[type="date"], textarea {
       box-sizing: border-box;
       width: 100%;
-      padding: 12px;
-      font-size: 16px;
-      border-radius: 6px;
-    }
-    input {
+      padding: 11px;
       border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 15px;
     }
-    button {
-      margin-top: 18px;
-      border: none;
-      background: #405b78;
-      color: white;
+    textarea {
+      min-height: 130px;
+      resize: vertical;
+    }
+    .choices {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 10px 0;
+    }
+    .choices label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      padding: 9px 12px;
+      border: 1px solid #ddd;
+      border-radius: 7px;
+      font-weight: normal;
       cursor: pointer;
     }
+    button {
+      padding: 12px 20px;
+      background: #405b78;
+      color: white;
+      border: none;
+      border-radius: 7px;
+      font-size: 15px;
+      cursor: pointer;
+      margin-top: 12px;
+    }
     button:disabled {
-      opacity: 0.5;
+      opacity: .5;
       cursor: wait;
     }
-    #message {
-      margin-top: 16px;
-      white-space: pre-wrap;
-    }
     .note {
-      color: #666;
-      font-size: 14px;
+      color: #777;
+      font-size: 13px;
       line-height: 1.7;
+    }
+    .message {
+      white-space: pre-wrap;
+      margin-top: 12px;
+      line-height: 1.6;
+    }
+    .user-id {
+      color: #777;
+      font-size: 13px;
     }
   </style>
 </head>
 <body>
+
   <h1>マイページ</h1>
   <p><a href="home.html">ホームに戻る</a></p>
 
-  <div class="panel">
-    <h2>アカウント情報</h2>
-    <p id="account">ログイン状態を確認しています...</p>
-  </div>
+  <p id="account">ログイン状態を確認しています...</p>
 
-  <div class="panel">
+  <section class="panel">
+    <h2>公開プロフィール</h2>
+    <p class="note">
+      ここに入力した内容は、ほかのユーザーにも公開されます。
+    </p>
+
+    <p id="userId" class="user-id"></p>
+
+    <label for="displayName">表示名</label>
+    <input type="text" id="displayName" maxlength="40">
+
+    <label>好きなTRPGシステム</label>
+    <div class="choices" id="systems">
+      <label><input type="checkbox" value="クトゥルフ神話TRPG"> クトゥルフ神話TRPG</label>
+      <label><input type="checkbox" value="エモクロアTRPG"> エモクロアTRPG</label>
+      <label><input type="checkbox" value="ダブルクロス"> ダブルクロス</label>
+      <label><input type="checkbox" value="シノビガミ"> シノビガミ</label>
+      <label><input type="checkbox" value="インセイン"> インセイン</label>
+      <label><input type="checkbox" value="ソード・ワールド"> ソード・ワールド</label>
+      <label><input type="checkbox" value="その他"> その他</label>
+    </div>
+    <label for="customSystems">その他のシステム</label>
+    <input type="text" id="customSystems" placeholder="例：マーダーミステリー">
+
+    <label>好きなシナリオ傾向</label>
+    <div class="choices" id="tendencies">
+      <label><input type="checkbox" value="ギャグ"> ギャグ</label>
+      <label><input type="checkbox" value="エモ"> エモ</label>
+      <label><input type="checkbox" value="推理"> 推理</label>
+      <label><input type="checkbox" value="ホラー"> ホラー</label>
+      <label><input type="checkbox" value="シリアス"> シリアス</label>
+      <label><input type="checkbox" value="恋愛"> 恋愛</label>
+      <label><input type="checkbox" value="戦闘"> 戦闘</label>
+      <label><input type="checkbox" value="日常"> 日常</label>
+      <label><input type="checkbox" value="冒険"> 冒険</label>
+      <label><input type="checkbox" value="鬱"> 鬱</label>
+      <label><input type="checkbox" value="初心者向け"> 初心者向け</label>
+      <label><input type="checkbox" value="経験者向け"> 経験者向け</label>
+    </div>
+
+    <button id="savePublic" disabled>公開プロフィールを保存</button>
+    <p id="publicMessage" class="message" role="status"></p>
+  </section>
+
+  <section class="panel">
+    <h2>フォロワー向けプロフィール</h2>
+    <p class="note">
+      自己紹介と活動スタイルは、自分自身と承認済みフォロワーだけが閲覧できます。
+    </p>
+
+    <label for="bio">自己紹介</label>
+    <textarea id="bio" placeholder="好きなことやTRPGへの思いなど、自由に書いてね。"></textarea>
+
+    <label>活動スタイル</label>
+    <div class="choices" id="activities">
+      <label><input type="checkbox" value="GM"> GM</label>
+      <label><input type="checkbox" value="PL"> PL</label>
+      <label><input type="checkbox" value="GM・PL両方"> GM・PL両方</label>
+    </div>
+
+    <button id="savePrivate" disabled>限定プロフィールを保存</button>
+    <p id="privateMessage" class="message" role="status"></p>
+  </section>
+
+  <section class="panel">
     <h2>生年月日の登録</h2>
     <p class="note">
       R15・R18のシナリオ閲覧判定に使用します。
@@ -77,9 +167,9 @@
     <label for="birthDate">生年月日</label>
     <input type="date" id="birthDate">
 
-    <button id="saveButton" disabled>生年月日を保存する</button>
-    <p id="message" role="status"></p>
-  </div>
+    <button id="saveBirth" disabled>生年月日を保存</button>
+    <p id="birthMessage" class="message" role="status"></p>
+  </section>
 
   <script>
     const SUPABASE_URL = "https://tccelrarlwcxumlbbvpi.supabase.co";
@@ -90,64 +180,197 @@
       SUPABASE_ANON_KEY
     );
 
-    const account = document.getElementById("account");
-    const birthDate = document.getElementById("birthDate");
-    const saveButton = document.getElementById("saveButton");
-    const message = document.getElementById("message");
-
     let currentUser = null;
+
+    const $ = id => document.getElementById(id);
+
+    function getChecked(containerId) {
+      return Array.from(
+        $(containerId).querySelectorAll("input:checked")
+      ).map(el => el.value);
+    }
+
+    function setChecked(containerId, values) {
+      $(containerId).querySelectorAll("input").forEach(el => {
+        el.checked = values.includes(el.value);
+      });
+    }
+
+    function setMessage(id, text) {
+      $(id).textContent = text;
+    }
+
+    function todayLocal() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
 
     async function initialize() {
       const { data, error } = await client.auth.getUser();
 
       if (error || !data.user) {
-        account.textContent = "ログインしていません。ログイン画面から入り直してください。";
+        $("account").textContent =
+          "ログインしていません。ログイン画面から入り直してください。";
         return;
       }
 
       currentUser = data.user;
 
-      account.textContent =
-        currentUser.is_anonymous
-          ? "ゲストユーザーとしてログイン中"
-          : "アカウントにログイン中";
+      $("account").textContent = currentUser.is_anonymous
+        ? "ゲストユーザーとしてログイン中"
+        : "アカウントにログイン中";
 
-      const { data: birthData, error: birthError } = await client
+      $("userId").textContent = "ユーザーID：" + currentUser.id;
+
+      // 公開プロフィールの読み込み
+      const { data: profile, error: profileError } = await client
+        .from("profiles")
+        .select("display_name, favorite_systems, favorite_tendencies")
+        .eq("id", currentUser.id)
+        .maybeSingle();
+
+      if (profileError || !profile) {
+        setMessage("publicMessage", "プロフィールの読み込みに失敗しました：" +
+          (profileError?.message || "プロフィールが見つかりません。"));
+        return;
+      }
+
+      $("displayName").value = profile.display_name || "";
+
+      const systems = profile.favorite_systems || [];
+      const knownSystems = Array.from(
+        $("systems").querySelectorAll("input")
+      ).map(el => el.value);
+
+      setChecked("systems", systems.filter(s => knownSystems.includes(s)));
+
+      $("customSystems").value = systems
+        .filter(s => !knownSystems.includes(s))
+        .join(", ");
+
+      setChecked("tendencies", profile.favorite_tendencies || []);
+
+      // 限定プロフィールの読み込み
+      const { data: details, error: detailError } = await client
+        .rpc("get_profile_details", {
+          target_user_id: currentUser.id
+        });
+
+      if (detailError) {
+        setMessage("privateMessage",
+          "限定プロフィールの読み込みに失敗しました：" +
+          detailError.message);
+      } else if (details && details.length > 0) {
+        $("bio").value = details[0].bio || "";
+        setChecked("activities", details[0].activity_styles || []);
+      }
+
+      // 生年月日の読み込み
+      const { data: birth, error: birthError } = await client
         .from("user_birth_dates")
         .select("birth_date")
         .eq("user_id", currentUser.id)
         .maybeSingle();
 
       if (birthError) {
-        message.textContent =
-          "生年月日の読み込みに失敗しました：" + birthError.message;
-        return;
+        setMessage("birthMessage",
+          "生年月日の読み込みに失敗しました：" + birthError.message);
+      } else if (birth) {
+        $("birthDate").value = birth.birth_date;
       }
 
-      if (birthData) {
-        birthDate.value = birthData.birth_date;
-      }
-
-      saveButton.disabled = false;
+      $("savePublic").disabled = false;
+      $("savePrivate").disabled = false;
+      $("saveBirth").disabled = false;
     }
 
-    saveButton.addEventListener("click", async () => {
+    // 公開プロフィール保存
+    $("savePublic").addEventListener("click", async () => {
       if (!currentUser) return;
 
-      const value = birthDate.value;
+      const displayName = $("displayName").value.trim();
+
+      if (!displayName) {
+        setMessage("publicMessage", "表示名を入力してください。");
+        return;
+      }
+
+      const systems = getChecked("systems");
+      const custom = $("customSystems").value
+        .split(/[,、\n]/)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      const allSystems = [...new Set([...systems, ...custom])];
+
+      const values = {
+        display_name: displayName,
+        favorite_systems: allSystems,
+        favorite_tendencies: getChecked("tendencies"),
+        profile_updated_at: new Date().toISOString()
+      };
+
+      $("savePublic").disabled = true;
+      setMessage("publicMessage", "保存しています...");
+
+      const { error } = await client
+        .from("profiles")
+        .update(values)
+        .eq("id", currentUser.id);
+
+      setMessage("publicMessage", error
+        ? "保存に失敗しました：" + error.message
+        : "公開プロフィールを保存しました！");
+
+      $("savePublic").disabled = false;
+    });
+
+    // 限定プロフィール保存
+    $("savePrivate").addEventListener("click", async () => {
+      if (!currentUser) return;
+
+      const values = {
+        bio: $("bio").value,
+        activity_styles: getChecked("activities"),
+        profile_updated_at: new Date().toISOString()
+      };
+
+      $("savePrivate").disabled = true;
+      setMessage("privateMessage", "保存しています...");
+
+      const { error } = await client
+        .from("profiles")
+        .update(values)
+        .eq("id", currentUser.id);
+
+      setMessage("privateMessage", error
+        ? "保存に失敗しました：" + error.message
+        : "限定プロフィールを保存しました！");
+
+      $("savePrivate").disabled = false;
+    });
+
+    // 生年月日保存
+    $("saveBirth").addEventListener("click", async () => {
+      if (!currentUser) return;
+
+      const value = $("birthDate").value;
 
       if (!value) {
-        message.textContent = "生年月日を入力してください。";
+        setMessage("birthMessage", "生年月日を入力してください。");
         return;
       }
 
-      if (value > new Date().toISOString().slice(0, 10)) {
-        message.textContent = "未来の日付は登録できません。";
+      if (value > todayLocal()) {
+        setMessage("birthMessage", "未来の日付は登録できません。");
         return;
       }
 
-      saveButton.disabled = true;
-      message.textContent = "保存しています...";
+      $("saveBirth").disabled = true;
+      setMessage("birthMessage", "保存しています...");
 
       const { error } = await client
         .from("user_birth_dates")
@@ -159,14 +382,11 @@
           onConflict: "user_id"
         });
 
-      if (error) {
-        message.textContent =
-          "保存に失敗しました：" + error.message;
-      } else {
-        message.textContent = "生年月日を保存しました！";
-      }
+      setMessage("birthMessage", error
+        ? "保存に失敗しました：" + error.message
+        : "生年月日を保存しました！");
 
-      saveButton.disabled = false;
+      $("saveBirth").disabled = false;
     });
 
     initialize();
