@@ -97,5 +97,208 @@
   <footer>
     &copy; 2026 TRPG Portal
   </footer>
+  
+ 
+<!-- Supabase ログイン機能 -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+  .auth-box {
+    max-width: 420px;
+    margin: 40px auto;
+    padding: 24px;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    background: #fff;
+    color: #333;
+  }
+  .auth-box h2 { text-align: center; }
+  .auth-box input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 12px;
+    margin: 6px 0 14px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+  }
+  .auth-box button {
+    width: 100%;
+    padding: 12px;
+    margin: 5px 0;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+    background: #333;
+    color: white;
+  }
+  .auth-box button.secondary {
+    background: #eee;
+    color: #333;
+  }
+  #auth-message {
+    margin-top: 14px;
+    font-size: 14px;
+    white-space: pre-wrap;
+  }
+</style>
+
+<div class="auth-box">
+  <h2>TRPG Portal</h2>
+  <p>ログイン・新規登録</p>
+
+  <button onclick="xLogin()">Xアカウントでログイン</button>
+
+  <hr>
+
+  <label for="auth-email">メールアドレス</label>
+  <input id="auth-email" type="email" placeholder="メールアドレス">
+
+  <label for="auth-password">パスワード</label>
+  <input id="auth-password" type="password" placeholder="パスワード（8文字以上）">
+
+  <button onclick="emailLogin()">メールでログイン</button>
+  <button class="secondary" onclick="emailRegister()">メールで新規登録</button>
+  <button class="secondary" onclick="linkEmail()">ゲストアカウントにメールを連携</button>
+  <button class="secondary" onclick="setLinkedPassword()">連携済みアカウントのパスワード設定</button>
+
+  <hr>
+
+  <button class="secondary" onclick="guestLogin()">ゲストとして利用する</button>
+
+  <p id="auth-message">ログイン方法を選んでください。</p>
+</div>
+
+<script>
+  const SUPABASE_URL = "https://tccelrarlwcxumlbbvpi.supabase.co/rest/v1/";
+  const SUPABASE_ANON_KEY = "sb_publishable_Vj_VvsTXSSRCJCdc67RR_w_RgAMQl3x";
+
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+  );
+
+  const redirectUrl = location.origin + location.pathname;
+
+  function message(text) {
+    document.getElementById("auth-message").textContent = text;
+  }
+
+  function emailValue() {
+    return document.getElementById("auth-email").value.trim();
+  }
+
+  function passwordValue() {
+    return document.getElementById("auth-password").value;
+  }
+
+  async function guestLogin() {
+    const { data, error } =
+      await supabaseClient.auth.signInAnonymously();
+
+    if (error) {
+      message("ゲストログインに失敗しました：" + error.message);
+      return;
+    }
+
+    message("ゲストログイン成功！\nユーザーID：" + data.user.id);
+  }
+
+  async function xLogin() {
+    const { data: sessionData } =
+      await supabaseClient.auth.getSession();
+
+    const user = sessionData.session?.user;
+
+    const options = { redirectTo: redirectUrl };
+
+    const result = user?.is_anonymous
+      ? await supabaseClient.auth.linkIdentity({
+          provider: "x",
+          options
+        })
+      : await supabaseClient.auth.signInWithOAuth({
+          provider: "x",
+          options
+        });
+
+    if (result.error) {
+      message("Xログインに失敗しました：" + result.error.message);
+    }
+  }
+
+  async function emailLogin() {
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({
+        email: emailValue(),
+        password: passwordValue()
+      });
+
+    if (error) {
+      message("ログインに失敗しました：" + error.message);
+      return;
+    }
+
+    message("メールログイン成功！\nユーザーID：" + data.user.id);
+  }
+
+  async function emailRegister() {
+    const { data, error } =
+      await supabaseClient.auth.signUp({
+        email: emailValue(),
+        password: passwordValue(),
+        options: { emailRedirectTo: redirectUrl }
+      });
+
+    if (error) {
+      message("登録に失敗しました：" + error.message);
+      return;
+    }
+
+    message("登録を受け付けました。\n確認メールが届いたら、メール内のリンクを開いてください。");
+  }
+
+  async function linkEmail() {
+    const { data: sessionData } =
+      await supabaseClient.auth.getSession();
+
+    if (!sessionData.session?.user?.is_anonymous) {
+      message("ゲストログイン中にこの操作をしてください。");
+      return;
+    }
+
+    const { error } = await supabaseClient.auth.updateUser({
+      email: emailValue()
+    });
+
+    if (error) {
+      message("メール連携に失敗しました：" + error.message);
+      return;
+    }
+
+    message("確認メールを送りました。\nメール内のリンクを開いて連携を完了してください。その後、パスワードを設定できます。");
+  }
+
+  async function setLinkedPassword() {
+    const { data: sessionData } =
+      await supabaseClient.auth.getSession();
+
+    if (!sessionData.session?.user) {
+      message("ログインしてから操作してください。");
+      return;
+    }
+
+    const { error } = await supabaseClient.auth.updateUser({
+      password: passwordValue()
+    });
+
+    if (error) {
+      message("パスワード設定に失敗しました：" + error.message);
+      return;
+    }
+
+    message("パスワードを設定しました！");
+  }
+</script>
+
 </body>
 </html>
