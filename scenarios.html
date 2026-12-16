@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FFの回せるシナリオ一覧 | TRPG Portal</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: sans-serif;
+      background: #f5f5f5;
+      color: #333;
+    }
+
+    header {
+      background: #333;
+      color: white;
+      padding: 20px;
+    }
+
+    header a {
+      color: white;
+      text-decoration: none;
+    }
+
+    main {
+      max-width: 900px;
+      margin: 30px auto;
+      padding: 20px;
+    }
+
+    .search-box {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid #ddd;
+      margin-bottom: 24px;
+    }
+
+    input {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    .scenario-card {
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .scenario-card h3 {
+      margin-top: 0;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>TRPG Portal</h1>
+  <a href="home.html">← ホームへ戻る</a>
+</header>
+
+<main>
+  <h2>FFの回せるシナリオ一覧</h2>
+
+  <p>
+    フォローしているユーザーが登録している
+    回せるシナリオを表示・検索できます。
+  </p>
+
+  <section class="search-box">
+    <h3>シナリオを検索</h3>
+
+    <label for="keyword">シナリオ名</label>
+    <input
+      id="keyword"
+      type="text"
+      placeholder="シナリオ名で検索"
+    >
+
+    <label for="system">システム名</label>
+    <input
+      id="system"
+      type="text"
+      placeholder="例：クトゥルフ神話TRPG"
+    >
+  </section>
+
+  <section>
+    <h3>シナリオ一覧</h3>
+
+    <div class="scenario-card">
+      <h3>シナリオはまだ登録されていません</h3>
+      <p>
+        フォローしているユーザーが
+        シナリオを登録すると、ここに表示されます。
+      </p>
+    </div>
+
+  </section>
+</main>
+
+</body>
+</html>
