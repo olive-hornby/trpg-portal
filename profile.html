@@ -236,6 +236,88 @@
     location.href = "users.html";
   }
 
+  // Supabase接続設定
+   const SUPABASE_URL = "https://tccelrarlwcxumlbbvpi.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_Vj_VvsTXSSRCJCdc67RR_w_RgAMQl3x";
+
+  const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+  );
+
+    // プロフィール情報を取得
+  async function loadProfile() {
+    const { data: profile, error } = await client
+      .from("profiles")
+      .select(`
+        user_id,
+        display_name,
+        avatar_url,
+        avatar_icon,
+        avatar_color,
+        favorite_systems,
+        favorite_tendencies
+      `)
+      .eq("user_id", targetUserId)
+      .single();
+
+    if (error || !profile) {
+      console.error("プロフィール取得エラー:", error);
+      alert("プロフィールを取得できませんでした。");
+      return;
+    }
+
+    // 表示名とユーザーID
+    document.getElementById("displayName").textContent =
+      profile.display_name || "名前未設定";
+
+    document.getElementById("userId").textContent =
+      "@" + profile.user_id;
+
+    // プロフィールアイコン
+    const iconArea = document.getElementById("profileIcon");
+    iconArea.innerHTML = "";
+    iconArea.style.backgroundColor =
+      profile.avatar_color || "#E8DDF8";
+
+    if (profile.avatar_url) {
+      const img = document.createElement("img");
+      img.src = profile.avatar_url;
+      img.alt = "プロフィールアイコン";
+      iconArea.appendChild(img);
+    } else {
+      const iconElement = document.createElement("i");
+      iconElement.setAttribute(
+        "data-lucide",
+        profile.avatar_icon || "user-round"
+      );
+      iconArea.appendChild(iconElement);
+    }
+
+    // タグ表示
+    function renderTags(elementId, values) {
+      const container = document.getElementById(elementId);
+      container.innerHTML = "";
+
+      if (!values || values.length === 0) {
+        container.textContent = "未設定";
+        return;
+      }
+
+      values.forEach(value => {
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = value;
+        container.appendChild(tag);
+      });
+    }
+
+    renderTags("favoriteSystems", profile.favorite_systems);
+    renderTags("favoriteTendencies", profile.favorite_tendencies);
+  }
+
+  loadProfile();
+
   lucide.createIcons();
 </script>
 
