@@ -1,0 +1,168 @@
+```html
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ユーザーを探す | TRPG Portal</title>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: #f7f6fa;
+      color: #333;
+      font-family: sans-serif;
+    }
+
+    header {
+      background: white;
+      padding: 16px 24px;
+      border-bottom: 1px solid #e5e1ec;
+    }
+
+    header a {
+      color: #66558a;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    main {
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    h1 {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    .description {
+      color: #777;
+      font-size: 14px;
+      margin-bottom: 28px;
+    }
+
+    .search-area {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .search-area input {
+      flex: 1;
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    .search-area button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      background: #75649a;
+      color: white;
+      cursor: pointer;
+    }
+
+    .user-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .user-card {
+      background: white;
+      border: 1px solid #e8e4ee;
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .user-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .user-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .user-info {
+      min-width: 0;
+    }
+
+    .user-name {
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    .user-id {
+      color: #888;
+      font-size: 13px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px;
+      color: #999;
+      font-size: 12px;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <a href="home.html">← TRPG Portal</a>
+</header>
+
+<main>
+  <h1>ユーザーを探す</h1>
+  <p class="description">
+    ユーザー名やユーザーIDから、TRPG仲間を探せます。
+  </p>
+
+  <div class="search-area">
+    <input
+      type="text"
+      id="searchInput"
+      placeholder="ユーザー名・ユーザーIDで検索"
+    >
+    <button id="searchButton">検索</button>
+  </div>
+
+  <div id="userList" class="user-list">
+    <p>検索するユーザー名やIDを入力してください。</p>
+  </div>
+</main>
+
+<footer>
+  © 2026 TRPG Portal
+</footer>
+
+<script>
+  lucide.createIcons();
+</script>
+
+</body>
+</html>
+```
