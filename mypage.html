@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>マイページ | TRPG Portal</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     body {
       font-family: sans-serif;
@@ -418,6 +419,33 @@
         $("birthDate").value = birth.birth_date;
       }
 
+      
+      // アイコン設定の読み込み
+      $("iconPreview").style.backgroundColor = profile.avatar_color || "#E8DDF8";
+
+      const savedIcon = profile.avatar_icon || "user-round";
+      $("iconPreview").innerHTML =
+        `<i data-lucide="${savedIcon}"></i>`;
+
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+
+      document.querySelectorAll(".icon-choice").forEach(button => {
+        button.classList.toggle(
+          "selected",
+          button.dataset.icon === savedIcon
+        );
+      });
+
+      document.querySelectorAll(".icon-color").forEach(button => {
+        button.classList.toggle(
+          "selected",
+          button.dataset.color === (profile.avatar_color || "#E8DDF8")
+        );
+      });
+
+      
       $("savePublic").disabled = false;
       $("savePrivate").disabled = false;
       $("saveBirth").disabled = false;
