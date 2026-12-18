@@ -461,6 +461,22 @@ document.querySelectorAll(".icon-color").forEach(button => {
   );
 });
 
+      // ログイン状態の確認
+async function checkLogin() {
+  const { data, error } = await client.auth.getUser();
+
+  if (error || !data.user) {
+    alert("ログインが必要です。");
+    location.href = "index.html";
+    return null;
+  }
+
+  return data.user;
+}
+
+// ページ読み込み時に実行
+checkLogin();
+      
 if (window.lucide) {
   lucide.createIcons();
 }
