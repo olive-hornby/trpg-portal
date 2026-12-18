@@ -100,6 +100,60 @@
     </p>
 
     <p id="userId" class="user-id"></p>
+    
+    <div class="icon-settings">
+      <h3>プロフィールアイコン</h3>
+
+      <div class="current-icon">
+        <div id="iconPreview" class="icon-preview">
+          <i data-lucide="user-round"></i>
+        </div>
+        <p>現在のアイコン</p>
+      </div>
+
+      <label>初期アイコンから選ぶ</label>
+      <div id="iconChoices" class="icon-choices">
+        <button type="button" class="icon-choice selected" data-icon="user-round" aria-label="人物">
+          <i data-lucide="user-round"></i>
+        </button>
+        <button type="button" class="icon-choice" data-icon="laptop" aria-label="パソコン">
+          <i data-lucide="laptop"></i>
+        </button>
+        <button type="button" class="icon-choice" data-icon="cat" aria-label="猫">
+          <i data-lucide="cat"></i>
+        </button>
+        <button type="button" class="icon-choice" data-icon="book-open" aria-label="本">
+          <i data-lucide="book-open"></i>
+        </button>
+        <button type="button" class="icon-choice" data-icon="dice-6" aria-label="サイコロ">
+          <i data-lucide="dice-6"></i>
+        </button>
+        <button type="button" class="icon-choice" data-icon="ghost" aria-label="ゴースト">
+          <i data-lucide="ghost"></i>
+        </button>
+        <button type="button" class="icon-choice" data-icon="coffee" aria-label="コーヒー">
+          <i data-lucide="coffee"></i>
+        </button>
+        <button type="button" class="icon-choice" data-icon="sparkles" aria-label="その他">
+          <i data-lucide="sparkles"></i>
+        </button>
+      </div>
+
+      <label>背景色</label>
+      <div id="iconColors" class="icon-colors">
+        <button type="button" class="icon-color selected" data-color="#E8DDF8" style="background:#E8DDF8" aria-label="紫"></button>
+        <button type="button" class="icon-color" data-color="#DCEBFA" style="background:#DCEBFA" aria-label="青"></button>
+        <button type="button" class="icon-color" data-color="#DDF2E3" style="background:#DDF2E3" aria-label="緑"></button>
+        <button type="button" class="icon-color" data-color="#FCE8D5" style="background:#FCE8D5" aria-label="オレンジ"></button>
+        <button type="button" class="icon-color" data-color="#F8DDE5" style="background:#F8DDE5" aria-label="ピンク"></button>
+        <button type="button" class="icon-color" data-color="#E5E7EB" style="background:#E5E7EB" aria-label="グレー"></button>
+      </div>
+
+      <label for="iconUpload">自分の画像をアップロード</label>
+      <input type="file" id="iconUpload" accept="image/jpeg,image/png,image/webp">
+      <p class="note">画像は自動圧縮され、1MB以下で保存されます。</p>
+    </div>
+
 
     <label for="displayName">表示名</label>
     <input type="text" id="displayName" maxlength="40">
