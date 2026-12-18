@@ -227,6 +227,15 @@
 </footer>
 
 <script>
+  // URLから表示するユーザーIDを取得
+  const params = new URLSearchParams(location.search);
+  const targetUserId = params.get("user_id");
+
+  if (!targetUserId) {
+    alert("ユーザーIDが指定されていません。");
+    location.href = "users.html";
+  }
+
   lucide.createIcons();
 </script>
 
