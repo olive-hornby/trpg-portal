@@ -531,7 +531,7 @@ async function uploadAvatar(file) {
 
   const blob = await compressAvatar(file);
 
-  const filePath = `${currentUser.id}/avatar.webp`;
+  const filePath = `${currentUser.id}/avatar-${Date.now()}.webp`;
 
   const { error } = await client.storage
     .from("profile-icons")
