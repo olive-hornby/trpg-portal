@@ -420,11 +420,18 @@
       }
 
       
-      // アイコン設定の読み込み
-      $("iconPreview").style.backgroundColor = profile.avatar_color || "#E8DDF8";
-      avatarImageUrl = profile.avatar_url || null;
 
-      // アップロード済み画像があれば表示
+// アイコン設定の読み込み
+$("iconPreview").style.backgroundColor =
+  profile.avatar_color || "#E8DDF8";
+
+avatarImageUrl = profile.avatar_url || null;
+
+const savedIcon = profile.avatar_icon || "user-round";
+selectedAvatarIcon = savedIcon;
+selectedAvatarColor = profile.avatar_color || "#E8DDF8";
+
+// アップロード済み画像があれば画像を表示
 if (profile.avatar_url) {
   $("iconPreview").innerHTML = `
     <img
@@ -434,40 +441,30 @@ if (profile.avatar_url) {
     >
   `;
 } else {
-  const savedIcon = profile.avatar_icon || "user-round";
-
   $("iconPreview").innerHTML =
     `<i data-lucide="${savedIcon}"></i>`;
-
-  if (window.lucide) {
-    lucide.createIcons();
-  }
 }
 
-      const savedIcon = profile.avatar_icon || "user-round";
-      selectedAvatarIcon = savedIcon;
-selectedAvatarColor = profile.avatar_color || "#E8DDF8";
-      
-      $("iconPreview").innerHTML =
-        `<i data-lucide="${savedIcon}"></i>`;
+// アイコンの選択状態
+document.querySelectorAll(".icon-choice").forEach(button => {
+  button.classList.toggle(
+    "selected",
+    button.dataset.icon === savedIcon
+  );
+});
 
-      if (window.lucide) {
-        lucide.createIcons();
-      }
+// 背景色の選択状態
+document.querySelectorAll(".icon-color").forEach(button => {
+  button.classList.toggle(
+    "selected",
+    button.dataset.color === selectedAvatarColor
+  );
+});
 
-      document.querySelectorAll(".icon-choice").forEach(button => {
-        button.classList.toggle(
-          "selected",
-          button.dataset.icon === savedIcon
-        );
-      });
+if (window.lucide) {
+  lucide.createIcons();
+}
 
-      document.querySelectorAll(".icon-color").forEach(button => {
-        button.classList.toggle(
-          "selected",
-          button.dataset.color === (profile.avatar_color || "#E8DDF8")
-        );
-      });
 
       
       $("savePublic").disabled = false;
@@ -554,7 +551,8 @@ async function uploadAvatar(file) {
   return data.publicUrl;
 }   
 
-   // プロフィール画像の選択・保存処理
+    
+// プロフィール画像の選択・保存処理
 $("iconUpload").addEventListener("change", async (event) => {
   const file = event.target.files[0];
 
@@ -578,13 +576,11 @@ $("iconUpload").addEventListener("change", async (event) => {
       button.classList.remove("selected");
     });
 
-    // Supabase Storageにアップロード
     setMessage("publicMessage", "画像をアップロードしています...");
 
     const imageUrl = await uploadAvatar(file);
     avatarImageUrl = imageUrl;
 
-    // プロフィールに画像URLを保存
     const { error } = await client
       .from("profiles")
       .update({
@@ -605,17 +601,7 @@ $("iconUpload").addEventListener("change", async (event) => {
   }
 });
 
-    // 初期アイコンの選択状態を解除
-    document.querySelectorAll(".icon-choice").forEach(button => {
-      button.classList.remove("selected");
-    });
-
-  } catch (error) {
-    setMessage("publicMessage", "画像の読み込みに失敗しました：" + error.message);
-  }
-});
-    
-
+   
     // 現在選択されているアイコン設定
 let selectedAvatarIcon = "user-round";
 let selectedAvatarColor = "#E8DDF8";
