@@ -365,7 +365,7 @@
       // 公開プロフィールの読み込み
       const { data: profile, error: profileError } = await client
         .from("profiles")
-        .select("display_name, favorite_systems, favorite_tendencies, avatar_url")
+       .select("display_name, favorite_systems, favorite_tendencies, avatar_url, avatar_icon, avatar_color")
         .eq("id", currentUser.id)
         .maybeSingle();
 
