@@ -84,6 +84,88 @@
       color: #777;
       font-size: 13px;
     }
+    
+    .icon-settings {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid #ddd;
+    }
+
+    .current-icon {
+      text-align: center;
+      margin: 16px 0;
+    }
+
+    .icon-preview {
+      width: 100px;
+      height: 100px;
+      margin: 0 auto;
+      border-radius: 50%;
+      background: #E8DDF8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-preview svg {
+      width: 48px;
+      height: 48px;
+      color: #444;
+    }
+
+    .icon-choices {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 12px 0 20px;
+    }
+
+    .icon-choice {
+      aspect-ratio: 1;
+      border: 2px solid #ddd;
+      border-radius: 14px;
+      background: #f8f8f8;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-choice svg {
+      width: 32px;
+      height: 32px;
+    }
+
+    .icon-choice.selected {
+      border-color: #7c5cc4;
+      background: #f0eaff;
+    }
+
+    .icon-colors {
+      display: flex;
+      gap: 12px;
+      margin: 12px 0 20px;
+      flex-wrap: wrap;
+    }
+
+    .icon-color {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid #ddd;
+      cursor: pointer;
+    }
+
+    .icon-color.selected {
+      outline: 2px solid #7c5cc4;
+      outline-offset: 3px;
+    }
+
+    .icon-settings input[type="file"] {
+      margin-top: 8px;
+      width: 100%;
+    }
+
   </style>
 </head>
 <body>
