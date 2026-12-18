@@ -424,6 +424,9 @@
       $("iconPreview").style.backgroundColor = profile.avatar_color || "#E8DDF8";
 
       const savedIcon = profile.avatar_icon || "user-round";
+      selectedAvatarIcon = savedIcon;
+selectedAvatarColor = profile.avatar_color || "#E8DDF8";
+      
       $("iconPreview").innerHTML =
         `<i data-lucide="${savedIcon}"></i>`;
 
@@ -451,10 +454,15 @@
       $("saveBirth").disabled = false;
     }
 
+    // 現在選択されているアイコン設定
+let selectedAvatarIcon = "user-round";
+let selectedAvatarColor = "#E8DDF8";
+
     // アイコン選択処理
 document.querySelectorAll(".icon-choice").forEach(button => {
   button.addEventListener("click", () => {
     const selectedIcon = button.dataset.icon;
+    selectedAvatarIcon = selectedIcon;
 
     // 選択状態を切り替える
     document.querySelectorAll(".icon-choice").forEach(item => {
@@ -468,6 +476,22 @@ document.querySelectorAll(".icon-choice").forEach(button => {
     if (window.lucide) {
       lucide.createIcons();
     }
+  });
+});
+
+    // アイコン背景色の選択処理
+document.querySelectorAll(".icon-color").forEach(button => {
+  button.addEventListener("click", () => {
+    const selectedColor = button.dataset.color;
+    selectedAvatarColor = selectedColor;
+
+    // 選択状態を切り替える
+    document.querySelectorAll(".icon-color").forEach(item => {
+      item.classList.toggle("selected", item === button);
+    });
+
+    // プレビューの背景色を変更
+    $("iconPreview").style.backgroundColor = selectedColor;
   });
 });
     
@@ -491,11 +515,13 @@ document.querySelectorAll(".icon-choice").forEach(button => {
       const allSystems = [...new Set([...systems, ...custom])];
 
       const values = {
-        display_name: displayName,
-        favorite_systems: allSystems,
-        favorite_tendencies: getChecked("tendencies"),
-        profile_updated_at: new Date().toISOString()
-      };
+  display_name: displayName,
+  favorite_systems: allSystems,
+  favorite_tendencies: getChecked("tendencies"),
+  avatar_icon: selectedAvatarIcon,
+  avatar_color: selectedAvatarColor,
+  profile_updated_at: new Date().toISOString()
+};
 
       $("savePublic").disabled = true;
       setMessage("publicMessage", "保存しています...");
