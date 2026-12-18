@@ -209,47 +209,53 @@ async function searchUsers() {
 
   userList.innerHTML = "";
 
-  data.forEach(profile => {
-    const card = document.createElement("div");
-    card.className = "user-card";
+data.forEach(profile => {
+  const card = document.createElement("div");
+  card.className = "user-card";
 
-    const icon = document.createElement("div");
-    icon.className = "user-icon";
-    icon.style.backgroundColor = profile.avatar_color || "#E8DDF8";
-
-    if (profile.avatar_url) {
-      const img = document.createElement("img");
-      img.src = profile.avatar_url;
-      img.alt = "プロフィールアイコン";
-      icon.appendChild(img);
-    } else {
-      const iconElement = document.createElement("i");
-      iconElement.setAttribute(
-        "data-lucide",
-        profile.avatar_icon || "user-round"
-      );
-      icon.appendChild(iconElement);
-    }
-
-    const info = document.createElement("div");
-    info.className = "user-info";
-
-    const name = document.createElement("div");
-    name.className = "user-name";
-    name.textContent = profile.display_name || "名前未設定";
-
-    const id = document.createElement("div");
-    id.className = "user-id";
-    id.textContent = "@" + profile.user_id;
-
-    info.appendChild(name);
-    info.appendChild(id);
-
-    card.appendChild(icon);
-    card.appendChild(info);
-
-    userList.appendChild(card);
+  // カードをクリックするとプロフィール詳細へ移動
+  card.style.cursor = "pointer";
+  card.addEventListener("click", () => {
+    location.href = `profile.html?user_id=${encodeURIComponent(profile.user_id)}`;
   });
+
+  const icon = document.createElement("div");
+  icon.className = "user-icon";
+  icon.style.backgroundColor = profile.avatar_color || "#E8DDF8";
+
+  if (profile.avatar_url) {
+    const img = document.createElement("img");
+    img.src = profile.avatar_url;
+    img.alt = "プロフィールアイコン";
+    icon.appendChild(img);
+  } else {
+    const iconElement = document.createElement("i");
+    iconElement.setAttribute(
+      "data-lucide",
+      profile.avatar_icon || "user-round"
+    );
+    icon.appendChild(iconElement);
+  }
+
+  const info = document.createElement("div");
+  info.className = "user-info";
+
+  const name = document.createElement("div");
+  name.className = "user-name";
+  name.textContent = profile.display_name || "名前未設定";
+
+  const id = document.createElement("div");
+  id.className = "user-id";
+  id.textContent = "@" + profile.user_id;
+
+  info.appendChild(name);
+  info.appendChild(id);
+
+  card.appendChild(icon);
+  card.appendChild(info);
+
+  userList.appendChild(card);
+});
 
   lucide.createIcons();
 }
