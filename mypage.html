@@ -423,6 +423,26 @@
       // アイコン設定の読み込み
       $("iconPreview").style.backgroundColor = profile.avatar_color || "#E8DDF8";
 
+      // アップロード済み画像があれば表示
+if (profile.avatar_url) {
+  $("iconPreview").innerHTML = `
+    <img
+      src="${profile.avatar_url}"
+      alt="プロフィールアイコン"
+      style="width:100%;height:100%;object-fit:cover;border-radius:50%;"
+    >
+  `;
+} else {
+  const savedIcon = profile.avatar_icon || "user-round";
+
+  $("iconPreview").innerHTML =
+    `<i data-lucide="${savedIcon}"></i>`;
+
+  if (window.lucide) {
+    lucide.createIcons();
+  }
+}
+
       const savedIcon = profile.avatar_icon || "user-round";
       selectedAvatarIcon = savedIcon;
 selectedAvatarColor = profile.avatar_color || "#E8DDF8";
@@ -452,7 +472,147 @@ selectedAvatarColor = profile.avatar_color || "#E8DDF8";
       $("savePublic").disabled = false;
       $("savePrivate").disabled = false;
       $("saveBirth").disabled = false;
-    }
+}
+    
+      // プロフィール画像を圧縮する
+async function compressAvatar(file) {
+  const image = await createImageBitmap(file);
+
+  const canvas = document.createElement("canvas");
+  const size = 512;
+
+  canvas.width = size;
+  canvas.height = size;
+
+  const ctx = canvas.getContext("2d");
+
+  // 正方形に切り抜いて描画
+  const scale = Math.max(
+    size / image.width,
+    size / image.height
+  );
+
+  const width = image.width * scale;
+  const height = image.height * scale;
+
+  ctx.drawImage(
+    image,
+    (size - width) / 2,
+    (size - height) / 2,
+    width,
+    height
+  );
+
+  image.close();
+
+  // WebP形式に変換
+  const blob = await new Promise(resolve => {
+    canvas.toBlob(resolve, "image/webp", 0.85);
+  });
+
+  if (!blob) {
+    throw new Error("画像の圧縮に失敗しました。");
+  }
+
+  if (blob.size > 1024 * 1024) {
+    throw new Error("画像を1MB以下に圧縮できませんでした。");
+  }
+
+  return blob;
+}
+
+   // プロフィール画像をアップロードする
+async function uploadAvatar(file) {
+  if (!currentUser) {
+    throw new Error("ログイン情報が確認できません。");
+  }
+
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    throw new Error("JPEG・PNG・WebP形式の画像を選択してください。");
+  }
+
+  const blob = await compressAvatar(file);
+
+  const filePath = `${currentUser.id}/avatar.webp`;
+
+  const { error } = await client.storage
+    .from("profile-icons")
+    .upload(filePath, blob, {
+      contentType: "image/webp",
+      upsert: true
+    });
+
+  if (error) {
+    throw error;
+  }
+
+  const { data } = client.storage
+    .from("profile-icons")
+    .getPublicUrl(filePath);
+
+  return data.publicUrl;
+}   
+
+   // プロフィール画像の選択・保存処理
+$("iconUpload").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  try {
+    setMessage("publicMessage", "画像を処理しています...");
+
+    const blob = await compressAvatar(file);
+    const previewUrl = URL.createObjectURL(blob);
+
+    $("iconPreview").innerHTML = `
+      <img
+        src="${previewUrl}"
+        alt="プロフィールアイコン"
+        style="width:100%;height:100%;object-fit:cover;border-radius:50%;"
+      >
+    `;
+
+    document.querySelectorAll(".icon-choice").forEach(button => {
+      button.classList.remove("selected");
+    });
+
+    // Supabase Storageにアップロード
+    setMessage("publicMessage", "画像をアップロードしています...");
+
+    const imageUrl = await uploadAvatar(file);
+
+    // プロフィールに画像URLを保存
+    const { error } = await client
+      .from("profiles")
+      .update({
+        avatar_url: imageUrl,
+        profile_updated_at: new Date().toISOString()
+      })
+      .eq("id", currentUser.id);
+
+    if (error) throw error;
+
+    setMessage("publicMessage", "プロフィール画像を保存しました！");
+
+  } catch (error) {
+    setMessage(
+      "publicMessage",
+      "画像の保存に失敗しました：" + error.message
+    );
+  }
+});
+
+    // 初期アイコンの選択状態を解除
+    document.querySelectorAll(".icon-choice").forEach(button => {
+      button.classList.remove("selected");
+    });
+
+  } catch (error) {
+    setMessage("publicMessage", "画像の読み込みに失敗しました：" + error.message);
+  }
+});
+    
 
     // 現在選択されているアイコン設定
 let selectedAvatarIcon = "user-round";
@@ -463,6 +623,8 @@ document.querySelectorAll(".icon-choice").forEach(button => {
   button.addEventListener("click", () => {
     const selectedIcon = button.dataset.icon;
     selectedAvatarIcon = selectedIcon;
+    $("iconPreview").querySelector("img")?.remove();
+    
 
     // 選択状態を切り替える
     document.querySelectorAll(".icon-choice").forEach(item => {
