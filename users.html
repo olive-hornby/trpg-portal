@@ -169,6 +169,105 @@
     SUPABASE_ANON_KEY
   );
 
+  // ユーザー検索
+async function searchUsers() {
+  const keyword = document
+    .getElementById("searchInput")
+    .value.trim();
+
+  const userList = document.getElementById("userList");
+
+  if (!keyword) {
+    userList.innerHTML = "<p>検索ワードを入力してください。</p>";
+    return;
+  }
+
+  userList.innerHTML = "<p>検索しています...</p>";
+
+  const { data, error } = await client
+    .from("profiles")
+    .select(`
+      user_id,
+      display_name,
+      avatar_url,
+      avatar_icon,
+      avatar_color
+    `)
+    .or(`user_id.ilike.%${keyword}%,display_name.ilike.%${keyword}%`)
+    .limit(30);
+
+  if (error) {
+    console.error(error);
+    userList.innerHTML = "<p>検索に失敗しました。</p>";
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    userList.innerHTML = "<p>該当するユーザーはいません。</p>";
+    return;
+  }
+
+  userList.innerHTML = "";
+
+  data.forEach(profile => {
+    const card = document.createElement("div");
+    card.className = "user-card";
+
+    const icon = document.createElement("div");
+    icon.className = "user-icon";
+    icon.style.backgroundColor = profile.avatar_color || "#E8DDF8";
+
+    if (profile.avatar_url) {
+      const img = document.createElement("img");
+      img.src = profile.avatar_url;
+      img.alt = "プロフィールアイコン";
+      icon.appendChild(img);
+    } else {
+      const iconElement = document.createElement("i");
+      iconElement.setAttribute(
+        "data-lucide",
+        profile.avatar_icon || "user-round"
+      );
+      icon.appendChild(iconElement);
+    }
+
+    const info = document.createElement("div");
+    info.className = "user-info";
+
+    const name = document.createElement("div");
+    name.className = "user-name";
+    name.textContent = profile.display_name || "名前未設定";
+
+    const id = document.createElement("div");
+    id.className = "user-id";
+    id.textContent = "@" + profile.user_id;
+
+    info.appendChild(name);
+    info.appendChild(id);
+
+    card.appendChild(icon);
+    card.appendChild(info);
+
+    userList.appendChild(card);
+  });
+
+  lucide.createIcons();
+}
+
+// 検索ボタン
+document
+  .getElementById("searchButton")
+  .addEventListener("click", searchUsers);
+
+// Enterキーでも検索
+document
+  .getElementById("searchInput")
+  .addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      searchUsers();
+    }
+  });
+  
   // Lucideアイコンの読み込み
   lucide.createIcons();
 </script>
