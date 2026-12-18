@@ -422,6 +422,7 @@
       
       // アイコン設定の読み込み
       $("iconPreview").style.backgroundColor = profile.avatar_color || "#E8DDF8";
+      avatarImageUrl = profile.avatar_url || null;
 
       // アップロード済み画像があれば表示
 if (profile.avatar_url) {
@@ -581,6 +582,7 @@ $("iconUpload").addEventListener("change", async (event) => {
     setMessage("publicMessage", "画像をアップロードしています...");
 
     const imageUrl = await uploadAvatar(file);
+    avatarImageUrl = imageUrl;
 
     // プロフィールに画像URLを保存
     const { error } = await client
@@ -617,6 +619,7 @@ $("iconUpload").addEventListener("change", async (event) => {
     // 現在選択されているアイコン設定
 let selectedAvatarIcon = "user-round";
 let selectedAvatarColor = "#E8DDF8";
+    let avatarImageUrl = null;
 
     // アイコン選択処理
 document.querySelectorAll(".icon-choice").forEach(button => {
@@ -632,8 +635,10 @@ document.querySelectorAll(".icon-choice").forEach(button => {
     });
 
     // プレビューを更新
-    $("iconPreview").innerHTML =
-      `<i data-lucide="${selectedIcon}"></i>`;
+   $("iconPreview").innerHTML =
+  `<i data-lucide="${selectedIcon}"></i>`;
+
+avatarImageUrl = null;
 
     if (window.lucide) {
       lucide.createIcons();
@@ -682,6 +687,7 @@ document.querySelectorAll(".icon-color").forEach(button => {
   favorite_tendencies: getChecked("tendencies"),
   avatar_icon: selectedAvatarIcon,
   avatar_color: selectedAvatarColor,
+  avatar_url: avatarImageUrl,
   profile_updated_at: new Date().toISOString()
 };
 
