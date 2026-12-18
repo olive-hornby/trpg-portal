@@ -160,6 +160,16 @@
 </footer>
 
 <script>
+  // Supabase接続設定
+  const SUPABASE_URL = "https://tccelrarlwcxumlbbvpi.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_Vj_VvsTXSSRCJCdc67RR_w_RgAMQl3x";
+
+  const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+  );
+
+  // Lucideアイコンの読み込み
   lucide.createIcons();
 </script>
 
